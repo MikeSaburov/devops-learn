@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Домашний сервер: тренировки и семейное меню. Только для локальной сети."
+    />
+    <title>Домашний сервер</title>
+    <style>
+      :root {
+        --bg: #060910;
+        --text: #f4f6fb;
+        --muted: #9aa4b2;
+        --line: rgba(255, 255, 255, 0.09);
+        --panel: rgba(255, 255, 255, 0.045);
+        --workout: #f2a65a;
+        --menu: #5ad1b3;
+        --radius: 26px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background:
+          radial-gradient(
+            900px 620px at 12% -12%,
+            rgba(242, 166, 90, 0.18),
+            transparent 62%
+          ),
+          radial-gradient(
+            820px 620px at 92% 6%,
+            rgba(90, 209, 179, 0.14),
+            transparent 58%
+          ),
+          radial-gradient(
+            700px 560px at 50% 108%,
+            rgba(99, 102, 241, 0.12),
+            transparent 62%
+          ),
+          var(--bg);
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        opacity: 0.16;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+        background-size: 64px 64px;
+        mask-image: radial-gradient(circle at 50% 24%, #000 0%, transparent 72%);
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        width: min(1080px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 46px 0 34px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .dot {
+        position: relative;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #4ade80;
+        box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.12);
+      }
+
+      .dot::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 1px solid rgba(74, 222, 128, 0.45);
+        animation: pulse 2.6s ease-out infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(0.8);
+          opacity: 0.9;
+        }
+        70%,
+        100% {
+          transform: scale(2.1);
+          opacity: 0;
+        }
+      }
+
+      .clock {
+        color: var(--muted);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+      }
+
+      .hero {
+        max-width: 780px;
+        margin: 78px 0 42px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 20px;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 22px;
+        height: 1px;
+        background: var(--line);
+      }
+
+      h1 {
+        margin: 0 0 20px;
+        font-size: clamp(46px, 7.2vw, 86px);
+        font-weight: 650;
+        line-height: 0.94;
+        letter-spacing: -0.045em;
+      }
+
+      .accent {
+        background: linear-gradient(100deg, #ffe0b0, #f2a65a 46%, #ff8f6a);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .lead {
+        max-width: 560px;
+        margin: 0;
+        color: var(--muted);
+        font-size: clamp(16px, 1.8vw, 19px);
+        line-height: 1.62;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 18px;
+      }
+
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 300px;
+        padding: 26px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background:
+          linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.055),
+            rgba(255, 255, 255, 0.018)
+          ),
+          rgba(10, 14, 24, 0.55);
+        color: inherit;
+        text-decoration: none;
+        backdrop-filter: blur(14px);
+        transition:
+          transform 0.28s ease,
+          border-color 0.28s ease,
+          background 0.28s ease;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          560px 240px at 18% 0%,
+          var(--glow, transparent),
+          transparent 70%
+        );
+        opacity: 0.9;
+      }
+
+      .card.workout {
+        --glow: rgba(242, 166, 90, 0.17);
+      }
+
+      .card.menu {
+        --glow: rgba(90, 209, 179, 0.15);
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .card:focus-visible {
+        outline: 2px solid var(--workout);
+        outline-offset: 4px;
+      }
+
+      .card-top,
+      .card-bottom {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .card-bottom {
+        align-items: flex-end;
+        margin-top: 30px;
+      }
+
+      .icon {
+        display: grid;
+        width: 52px;
+        height: 52px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.055);
+      }
+
+      .icon svg {
+        width: 26px;
+        height: 26px;
+      }
+
+      .workout .icon {
+        color: #ffc27a;
+      }
+
+      .menu .icon {
+        color: #7be3c9;
+      }
+
+      .status {
+        padding: 7px 10px;
+        border: 1px solid;
+        border-radius: 999px;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .status.online {
+        border-color: rgba(134, 239, 172, 0.28);
+        background: rgba(134, 239, 172, 0.08);
+        color: #86efac;
+      }
+
+      .status.soon {
+        border-color: rgba(252, 211, 77, 0.26);
+        background: rgba(252, 211, 77, 0.08);
+        color: #fcd34d;
+      }
+
+      .card-body {
+        position: relative;
+        margin-top: 34px;
+      }
+
+      h2 {
+        margin: 0 0 9px;
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+      }
+
+      .card p {
+        max-width: 34ch;
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      .host {
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+      }
+
+      .arrow {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        transition:
+          transform 0.28s ease,
+          background 0.28s ease;
+      }
+
+      .arrow svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .card:hover .arrow {
+        transform: translateX(4px);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 42px;
+      }
+
+      .chip {
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.025);
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 58px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      @media (max-width: 760px) {
+        .shell {
+          width: min(100% - 28px, 560px);
+          padding-top: 28px;
+        }
+
+        .hero {
+          margin: 54px 0 28px;
+        }
+
+        .cards {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+
+        .card {
+          min-height: 238px;
+          padding: 22px;
+        }
+
+        .card-body {
+          margin-top: 24px;
+        }
+
+        h2 {
+          font-size: 25px;
+        }
+
+        .meta {
+          margin-top: 28px;
+        }
+
+        footer {
+          flex-direction: column;
+          gap: 6px;
+          margin-top: 40px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="topbar">
+        <div class="brand"><span class="dot"></span> домашняя сеть</div>
+        <div class="clock" id="clock">--:--</div>
+      </div>
+
+      <header class="hero">
+        <div class="eyebrow">192.168.1.100 · mini-pc</div>
+        <h1>Домашний<br /><span class="accent">сервер</span></h1>
+        <p class="lead">
+          Приложения для семьи, которые живут на мини-ПК. Доступны только из
+          домашней сети — наружу ничего не смотрит.
+        </p>
+      </header>
+
+      <section class="cards" aria-label="Приложения">
+        <a class="card workout" href="http://workout.lan">
+          <div class="card-top">
+            <div class="icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11" />
+              </svg>
+            </div>
+            <span class="status online">онлайн</span>
+          </div>
+          <div class="card-body">
+            <h2>Тренировки</h2>
+            <p>Дневник тренировок, замеров тела и прогресса. Вход по PIN.</p>
+          </div>
+          <div class="card-bottom">
+            <span class="host">workout.lan</span>
+            <span class="arrow" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </div>
+        </a>
+
+        <a class="card menu" href="http://menu.lan">
+          <div class="card-top">
+            <div class="icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M7 3v7a2 2 0 0 0 2 2h1v9" />
+                <path d="M7 3v5M11 3v5" />
+                <path d="M17 3v18" />
+                <path d="M17 3c-2.2 2.2-2.2 5.3 0 7.5" />
+              </svg>
+            </div>
+            <span class="status soon">скоро</span>
+          </div>
+          <div class="card-body">
+            <h2>Семейное меню</h2>
+            <p>Меню на 14 дней, список покупок и недельный дневник веса.</p>
+          </div>
+          <div class="card-bottom">
+            <span class="host">menu.lan</span>
+            <span class="arrow" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </div>
+        </a>
+      </section>
+
+      <div class="meta" aria-label="Стек">
+        <span class="chip">nginx 1.28</span>
+        <span class="chip">Docker 29</span>
+        <span class="chip">Ubuntu 26.04</span>
+        <span class="chip">0 портов наружу</span>
+      </div>
+
+      <footer>
+        <span>mini-pc · домашняя сеть</span>
+        <span>локально, без облака</span>
+      </footer>
+    </div>
+
+    <script>
+      const clock = document.getElementById("clock");
+
+      function tick() {
+        clock.textContent = new Date().toLocaleTimeString("ru-RU", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      tick();
+      setInterval(tick, 30_000);
+    </script>
+  </body>
+</html>
