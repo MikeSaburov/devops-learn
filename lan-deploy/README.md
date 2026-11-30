@@ -175,3 +175,4 @@ IP и одном порту может жить много сайтов — ngin
 - [01. Docker на Ubuntu 26.04](01-docker-install.md)
 - [02. Docker: образ, контейнер, Dockerfile и Compose](02-docker-basics.md)
 - [03. Docker: минимум, который нужен](03-docker-cheatsheet.md)
+- [04. Обновление workout-home без потери данных](04-update-workout.md)
