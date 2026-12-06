@@ -68,3 +68,16 @@ jobs:
             -v "$PWD/lan-deploy/nginx/workout.lan.conf:/etc/nginx/conf.d/default.conf:ro" \
             -v "$PWD/lan-deploy/nginx/ssl:/etc/nginx/ssl:ro" \
             nginx:alpine nginx -t
+
+  # Работа 3: смоук-тест страницы портала.
+  # Тест простой, но настоящий: он умеет падать, и это его главное свойство.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Забрать код
+        uses: actions/checkout@v4
+
+      # Скрипт лежит в репозитории (lan-deploy/tests/smoke.sh) и запускается одной строкой.
+      # Ненулевой код возврата скрипта = шаг красный, пайплайн упал.
+      - name: Смоук-тест страницы
+        run: bash lan-deploy/tests/smoke.sh
