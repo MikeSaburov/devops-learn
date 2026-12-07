@@ -1,0 +1,8 @@
+name: Hello Ci
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: action/checkout@v4
+      - run: echo 'Привет'
